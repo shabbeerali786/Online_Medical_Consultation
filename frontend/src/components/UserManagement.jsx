@@ -110,14 +110,19 @@ const UserManagement = () => {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">User Management</h1>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-slate-900">User Account Management</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Search, verify, edit, or deactivate patient, doctor, and admin accounts.
+        </p>
+      </div>
       
       {/* Filters */}
-      <div className="mb-6 flex gap-4">
+      <div className="mb-6 flex flex-col sm:flex-row gap-3">
         <select
           value={selectedRole}
           onChange={(e) => setSelectedRole(e.target.value)}
-          className="px-4 py-2 border rounded-lg"
+          className="px-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="all">All Users</option>
           <option value="patient">Patients</option>
@@ -127,59 +132,63 @@ const UserManagement = () => {
         
         <input
           type="text"
-          placeholder="Search users..."
+          placeholder="Search users by name or email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="px-4 py-2 border rounded-lg flex-1"
+          className="px-4 py-2.5 border border-slate-300 rounded-xl text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
       {/* Users Table */}
       {loading ? (
-        <div className="text-center">Loading...</div>
+        <div className="text-center py-8 text-sm text-slate-500">Loading users...</div>
+      ) : filteredUsers.length === 0 ? (
+        <div className="text-center py-10 rounded-xl bg-blue-50/40 border border-blue-100 text-sm text-slate-600">
+          No users match your current filter.
+        </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white border border-gray-200">
-            <thead className="bg-gray-50">
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="min-w-full bg-white divide-y divide-slate-200">
+            <thead className="bg-slate-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Name</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Role</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Phone</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-slate-100">
               {filteredUsers.map((user) => (
-                <tr key={user._id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={user._id} className="hover:bg-blue-50/30 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-900">
                     {user.name}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                     {user.email}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                      user.role === 'admin' ? 'bg-red-100 text-red-800' :
-                      user.role === 'doctor' ? 'bg-blue-100 text-blue-800' :
-                      'bg-green-100 text-green-800'
+                    <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border capitalize ${
+                      user.role === 'admin' ? 'bg-red-50 text-red-700 border-red-200' :
+                      user.role === 'doctor' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                      'bg-emerald-50 text-emerald-700 border-emerald-200'
                     }`}>
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                     {user.phone || 'N/A'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex flex-col gap-1">
-                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                        user.isVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
+                        user.isVerified ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'
                       }`}>
                         {user.isVerified ? 'Verified' : 'Unverified'}
                       </span>
-                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                        user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                      <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
+                        user.isActive ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-red-50 text-red-700 border-red-200'
                       }`}>
                         {user.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -189,14 +198,14 @@ const UserManagement = () => {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEditUser(user)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
                       >
                         Edit
                       </button>
                       {!user.isVerified && (
                         <button
                           onClick={() => handleVerifyUser(user._id)}
-                          className="text-green-600 hover:text-green-900"
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
                         >
                           Verify
                         </button>
@@ -204,7 +213,7 @@ const UserManagement = () => {
                       {user.isActive && (
                         <button
                           onClick={() => handleDeactivateUser(user._id)}
-                          className="text-red-600 hover:text-red-900"
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
                         >
                           Deactivate
                         </button>

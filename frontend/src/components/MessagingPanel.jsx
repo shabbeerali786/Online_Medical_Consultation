@@ -10,29 +10,31 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    if (appointmentId && otherUserId) {
+    if (appointmentId && user?.id && otherUserId) {
       loadMessages();
       // Poll for new messages every 5 seconds
       const interval = setInterval(loadMessages, 5000);
       return () => clearInterval(interval);
     }
-  }, [appointmentId, otherUserId]);
+    setMessages([]);
+  }, [appointmentId, user?.id, otherUserId]);
 
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
   const loadMessages = async () => {
+    if (!appointmentId || !user?.id || !otherUserId) return;
     try {
       const response = await fetch(
-        `${API_ENDPOINTS.MESSAGES_CONVERSATION}?appointmentId=${appointmentId}&userId1=${user?.id}&userId2=${otherUserId}`
+        `${API_ENDPOINTS.MESSAGES_CONVERSATION}?appointmentId=${appointmentId}&userId1=${user.id}&userId2=${otherUserId}`
       );
       if (response.ok) {
         const data = await response.json();
         setMessages(data);
         // Mark messages as read
         const unreadIds = data
-          .filter(msg => msg.receiver._id === user?.id && !msg.isRead)
+          .filter(msg => msg.receiver?._id === user?.id && !msg.isRead)
           .map(msg => msg._id);
         if (unreadIds.length > 0) {
           markAsRead(unreadIds);
@@ -57,7 +59,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim()) return;
+    if (!newMessage.trim() || !appointmentId || !user?.id || !otherUserId) return;
 
     setLoading(true);
     try {
@@ -66,7 +68,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           appointmentId,
-          senderId: user?.id,
+          senderId: user.id,
           receiverId: otherUserId,
           content: newMessage,
           messageType: 'text'
@@ -75,10 +77,11 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
 
       if (response.ok) {
         const sentMessage = await response.json();
-        setMessages([...messages, sentMessage]);
+        setMessages((prev) => [...prev, sentMessage]);
         setNewMessage('');
       } else {
-        alert('Failed to send message');
+        const errData = await response.json().catch(() => ({}));
+        alert(errData.error || 'Failed to send message');
       }
     } catch (error) {
       console.error('Error sending message:', error);
@@ -115,13 +118,27 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
 
       {/* Messages Container */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.length === 0 ? (
+        {!otherUserId ? (
+          <div className="text-center text-red-600 mt-8">
+            <p>Unable to identify the recipient user for this appointment.</p>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="text-center text-gray-500 mt-8">
             <p>No messages yet. Start the conversation!</p>
           </div>
         ) : (
           messages.map((message) => {
-            const isSender = message.sender._id === user?.id;
+            if (message.messageType === 'system') {
+              return (
+                <div key={message._id} className="flex justify-center">
+                  <div className="bg-gray-100 text-gray-700 text-xs px-3 py-1.5 rounded-full">
+                    {message.content}
+                  </div>
+                </div>
+              );
+            }
+
+            const isSender = message.sender?._id === user?.id;
             return (
               <div
                 key={message._id}
@@ -135,7 +152,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
                   }`}
                 >
                   {!isSender && (
-                    <p className="text-xs font-semibold mb-1">{message.sender.name}</p>
+                    <p className="text-xs font-semibold mb-1">{message.sender?.name || otherUserName}</p>
                   )}
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                   <div className={`flex items-center justify-end space-x-2 mt-1`}>
@@ -165,11 +182,11 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Type your message..."
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            disabled={loading}
+            disabled={loading || !otherUserId}
           />
           <button
             type="submit"
-            disabled={loading || !newMessage.trim()}
+            disabled={loading || !newMessage.trim() || !otherUserId}
             className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400"
           >
             {loading ? 'Sending...' : 'Send'}

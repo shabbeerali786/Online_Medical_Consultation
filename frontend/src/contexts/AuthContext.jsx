@@ -1,7 +1,17 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { API_ENDPOINTS } from '../config/api';
 
 const AuthContext = createContext();
+
+const readStoredUser = () => {
+  try {
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -12,8 +22,9 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => readStoredUser());
   const [loading, setLoading] = useState(false);
+  const [initializing, setInitializing] = useState(true);
 
   const login = async (email, password, userType) => {
     setLoading(true);
@@ -109,15 +120,19 @@ export const AuthProvider = ({ children }) => {
   };
 
   const checkAuth = useCallback(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    const storedUser = readStoredUser();
+    setUser(storedUser);
+    setInitializing(false);
   }, []);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   const value = {
     user,
     loading,
+    initializing,
     login,
     signup,
     logout,

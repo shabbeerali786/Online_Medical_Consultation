@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Message from '../models/Message.js';
+import Appointment from '../models/Appointment.js';
 
 const router = Router();
 
@@ -35,6 +36,29 @@ router.post('/', async (req, res) => {
 		
 		if (!appointmentId || !senderId || !receiverId || !content) {
 			return res.status(400).json({ error: 'Appointment ID, sender ID, receiver ID, and content are required' });
+		}
+
+		const appointment = await Appointment.findById(appointmentId).populate('doctor', 'user');
+		if (!appointment) {
+			return res.status(404).json({ error: 'Appointment not found' });
+		}
+
+		const patientUserId = appointment.patient?.toString();
+		const doctorUserId = appointment.doctor?.user?.toString();
+		if (!patientUserId || !doctorUserId) {
+			return res.status(400).json({ error: 'Appointment participants are invalid' });
+		}
+
+		const senderStr = senderId.toString();
+		const receiverStr = receiverId.toString();
+		const isValidParticipantPair =
+			(senderStr === patientUserId && receiverStr === doctorUserId) ||
+			(senderStr === doctorUserId && receiverStr === patientUserId);
+
+		if (!isValidParticipantPair) {
+			return res.status(400).json({
+				error: 'Sender and receiver must be the patient and doctor assigned to this appointment'
+			});
 		}
 		
 		const messageData = {
@@ -227,6 +251,9 @@ router.get('/conversations/:userId', async (req, res) => {
 		// Group by appointment and get latest message for each
 		const conversationMap = new Map();
 		messages.forEach(msg => {
+			if (!msg.appointment?._id || !msg.receiver?._id) {
+				return;
+			}
 			const appointmentId = msg.appointment._id.toString();
 			if (!conversationMap.has(appointmentId)) {
 				conversationMap.set(appointmentId, {
