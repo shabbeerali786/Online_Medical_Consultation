@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { API_ENDPOINTS } from '../config/api';
 
 const AuthContext = createContext();
 
@@ -17,7 +18,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password, userType) => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/users/login', {
+      const response = await fetch(API_ENDPOINTS.LOGIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -62,7 +63,7 @@ export const AuthProvider = ({ children }) => {
   const signup = async (name, email, password, userType, specialization = '', qualification = '', licenseNumber = '') => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/users', {
+      const response = await fetch(API_ENDPOINTS.REGISTER, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

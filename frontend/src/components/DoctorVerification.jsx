@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 
 const DoctorVerification = () => {
   const { user } = useAuth();
@@ -17,8 +18,8 @@ const DoctorVerification = () => {
     try {
       setLoading(true);
       const url = selectedStatus === 'all' 
-        ? 'http://localhost:5000/api/doctors'
-        : `http://localhost:5000/api/doctors?status=${selectedStatus}`;
+        ? API_ENDPOINTS.DOCTORS
+        : `${API_ENDPOINTS.DOCTORS}?status=${selectedStatus}`;
       
       const response = await fetch(url);
       const data = await response.json();
@@ -37,7 +38,7 @@ const DoctorVerification = () => {
 
   const handleVerificationSubmit = async (status, rejectionReason = '') => {
     try {
-      const response = await fetch(`http://localhost:5000/api/doctors/${selectedDoctor._id}/verify`, {
+      const response = await fetch(API_ENDPOINTS.DOCTOR_VERIFY(selectedDoctor._id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

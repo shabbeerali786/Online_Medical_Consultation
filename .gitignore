@@ -9,6 +9,10 @@ node_modules/
 .env.test.local
 .env.production.local
 backend/.env
+backend/.env.*
+backend/.env.production
+backend/**/.env
+backend/**/.env.*
 backend/.env.local
 frontend/.env.local
 
@@ -108,6 +112,9 @@ Thumbs.db
 # Uploads (user-generated content)
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Database backups
+backend/backups/
 
 # Docker
 .docker/

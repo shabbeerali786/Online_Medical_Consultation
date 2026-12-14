@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import connectToDatabase from './config/db.js';
 import mongoose from 'mongoose';
+import dns from 'dns';
 
 import usersRouter from './routes/users.js';
 import doctorsRouter from './routes/doctors.js';
@@ -18,18 +19,42 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config();
 
+// Prefer IPv4 DNS results to avoid IPv6/NAT64 related connection issues
+dns.setDefaultResultOrder && dns.setDefaultResultOrder('ipv4first');
+
 const app = express();
 
 // CORS configuration
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '');
+
+const envOrigins = (process.env.FRONTEND_URL || '')
+	.split(',')
+	.map(normalizeOrigin)
+	.filter(Boolean);
+
+const allowedOrigins = Array.from(
+	new Set([
+		'https://online-medical-consultation-fronten.vercel.app',
+		'http://localhost:5173',
+		'http://localhost:5000',
+		...envOrigins
+	])
+);
+
 const corsOptions = {
-    origin: [
-        'https://online-medical-consultation-fronten.vercel.app',
-        'http://localhost:5173',
-        'http://localhost:5000'
-    ],
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+	origin: (origin, callback) => {
+		if (!origin) {
+			return callback(null, true);
+		}
+		const normalizedOrigin = normalizeOrigin(origin);
+		if (allowedOrigins.includes(normalizedOrigin)) {
+			return callback(null, true);
+		}
+		return callback(new Error(`Origin ${origin} not allowed by CORS`));
+	},
+	credentials: true,
+	methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+	allowedHeaders: ['Content-Type', 'Authorization']
 };
 
 app.use(cors(corsOptions));
@@ -69,7 +94,9 @@ const startServer = async () => {
 		});
 
 		// Start background job after DB is connected
-		startAutoCancellationJob();
+		if (process.env.AUTO_CANCELLATION_ENABLED !== 'false') {
+			startAutoCancellationJob();
+		}
 	} catch (error) {
 		console.error('Failed to start server:', error.message);
 		process.exit(1);

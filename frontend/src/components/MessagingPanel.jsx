@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 
 const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
   const { user } = useAuth();
@@ -24,7 +25,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
   const loadMessages = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/messages/conversation?appointmentId=${appointmentId}&userId1=${user?.id}&userId2=${otherUserId}`
+        `${API_ENDPOINTS.MESSAGES_CONVERSATION}?appointmentId=${appointmentId}&userId1=${user?.id}&userId2=${otherUserId}`
       );
       if (response.ok) {
         const data = await response.json();
@@ -44,7 +45,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
 
   const markAsRead = async (messageIds) => {
     try {
-      await fetch('http://localhost:5000/api/messages/bulk/read', {
+      await fetch(API_ENDPOINTS.MESSAGES_BULK_READ, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messageIds })
@@ -60,7 +61,7 @@ const MessagingPanel = ({ appointmentId, otherUserId, otherUserName }) => {
 
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/messages', {
+      const response = await fetch(API_ENDPOINTS.MESSAGES, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

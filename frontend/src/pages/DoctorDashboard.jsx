@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 import AppointmentManagement from '../components/AppointmentManagement';
 
 const DoctorDashboard = () => {
@@ -23,14 +24,14 @@ const DoctorDashboard = () => {
         return;
       }
 
-      const doctorResponse = await fetch(`http://localhost:5000/api/doctors/user/${user.id}`);
+      const doctorResponse = await fetch(API_ENDPOINTS.DOCTOR_BY_USER(user.id));
       if (!doctorResponse.ok) {
         throw new Error('Failed to fetch doctor profile');
       }
       const doctorData = await doctorResponse.json();
       setDoctorId(doctorData._id);
 
-      const appointmentsResponse = await fetch(`http://localhost:5000/api/appointments/doctor/${doctorData._id}`);
+      const appointmentsResponse = await fetch(API_ENDPOINTS.APPOINTMENTS_BY_DOCTOR(doctorData._id));
       if (!appointmentsResponse.ok) {
         throw new Error('Failed to fetch appointments');
       }
@@ -65,7 +66,7 @@ const DoctorDashboard = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:5000/api/appointments/${selectedAppointment._id}`, {
+      const response = await fetch(API_ENDPOINTS.APPOINTMENT_BY_ID(selectedAppointment._id), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

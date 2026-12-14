@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS, getDocumentUrl } from '../config/api';
 
 const DocumentUpload = () => {
   const { user } = useAuth();
@@ -24,7 +25,7 @@ const DocumentUpload = () => {
 
   const loadDocuments = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/documents/patient/${user?.id}`);
+      const response = await fetch(API_ENDPOINTS.DOCUMENTS_BY_PATIENT(user?.id));
       if (response.ok) {
         const data = await response.json();
         setDocuments(data);
@@ -36,7 +37,7 @@ const DocumentUpload = () => {
 
   const loadAppointments = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/appointments?patientId=${user?.id}`);
+      const response = await fetch(`${API_ENDPOINTS.APPOINTMENTS}?patientId=${user?.id}`);
       if (response.ok) {
         const data = await response.json();
         setAppointments(data);
@@ -48,7 +49,7 @@ const DocumentUpload = () => {
 
   const loadDoctors = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/doctors');
+      const response = await fetch(API_ENDPOINTS.DOCTORS);
       if (response.ok) {
         const data = await response.json();
         setDoctors(data);
@@ -91,7 +92,7 @@ const DocumentUpload = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/documents/upload', {
+      const response = await fetch(API_ENDPOINTS.DOCUMENT_UPLOAD, {
         method: 'POST',
         body: formData
       });
@@ -123,7 +124,7 @@ const DocumentUpload = () => {
 
   const handleShare = async (docId, doctorIds) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/documents/${docId}/share`, {
+      const response = await fetch(API_ENDPOINTS.DOCUMENT_SHARE(docId), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ doctorIds })
@@ -143,7 +144,7 @@ const DocumentUpload = () => {
     if (!confirm('Are you sure you want to delete this document?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/documents/${docId}`, {
+      const response = await fetch(API_ENDPOINTS.DOCUMENT_BY_ID(docId), {
         method: 'DELETE'
       });
 
@@ -329,7 +330,7 @@ const DocumentUpload = () => {
                   </div>
                   <div className="flex space-x-2">
                     <a
-                      href={`http://localhost:5000${doc.fileUrl}`}
+                      href={getDocumentUrl(doc.fileUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bg-green-600 text-white px-3 py-1 rounded-md hover:bg-green-700 transition-colors text-sm"

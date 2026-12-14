@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 import UserManagement from '../components/UserManagement';
 import DoctorVerification from '../components/DoctorVerification';
 import AppointmentManagement from '../components/AppointmentManagement';
@@ -24,8 +25,8 @@ const AdminDashboard = () => {
       try {
         // Fetch users and doctors from API
         const [usersResponse, doctorsResponse] = await Promise.all([
-          fetch('http://localhost:5000/api/users'),
-          fetch('http://localhost:5000/api/doctors')
+          fetch(API_ENDPOINTS.USERS),
+          fetch(API_ENDPOINTS.DOCTORS)
         ]);
 
         if (usersResponse.ok) {
@@ -51,7 +52,7 @@ const AdminDashboard = () => {
         }
 
         // Fetch appointments from API
-        const appointmentsResponse = await fetch('http://localhost:5000/api/appointments');
+        const appointmentsResponse = await fetch(API_ENDPOINTS.APPOINTMENTS);
         if (appointmentsResponse.ok) {
           const appointmentsData = await appointmentsResponse.json();
           setAppointments(appointmentsData);
@@ -82,13 +83,13 @@ const AdminDashboard = () => {
       // Reload data every 30 seconds
       const loadData = async () => {
         try {
-          const usersResponse = await fetch('http://localhost:5000/api/users');
+          const usersResponse = await fetch(API_ENDPOINTS.USERS);
           if (usersResponse.ok) {
             const usersData = await usersResponse.json();
             setUsers(usersData);
           }
 
-          const appointmentsResponse = await fetch('http://localhost:5000/api/appointments');
+          const appointmentsResponse = await fetch(API_ENDPOINTS.APPOINTMENTS);
           if (appointmentsResponse.ok) {
             const appointmentsData = await appointmentsResponse.json();
             setAppointments(appointmentsData);

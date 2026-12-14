@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 
 const UserManagement = () => {
   const { user } = useAuth();
@@ -18,8 +19,8 @@ const UserManagement = () => {
     try {
       setLoading(true);
       const url = selectedRole === 'all' 
-        ? 'http://localhost:5000/api/users'
-        : `http://localhost:5000/api/users/role/${selectedRole}`;
+        ? API_ENDPOINTS.USERS
+        : API_ENDPOINTS.USERS_BY_ROLE(selectedRole);
       
       const response = await fetch(url);
       const data = await response.json();
@@ -33,7 +34,7 @@ const UserManagement = () => {
 
   const handleVerifyUser = async (userId) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/users/${userId}/verify`, {
+      const response = await fetch(API_ENDPOINTS.USER_VERIFY(userId), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -53,7 +54,7 @@ const UserManagement = () => {
   const handleDeactivateUser = async (userId) => {
     if (window.confirm('Are you sure you want to deactivate this user?')) {
       try {
-        const response = await fetch(`http://localhost:5000/api/users/${userId}`, {
+        const response = await fetch(API_ENDPOINTS.USER_BY_ID(userId), {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' }
         });
@@ -78,7 +79,7 @@ const UserManagement = () => {
 
   const handleUpdateUser = async (updatedUser) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/users/${updatedUser._id}`, {
+      const response = await fetch(API_ENDPOINTS.USER_BY_ID(updatedUser._id), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedUser)

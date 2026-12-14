@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 
 const AppointmentManagement = () => {
   const { user } = useAuth();
@@ -40,13 +41,13 @@ const AppointmentManagement = () => {
     try {
       isFetchingRef.current = true;
       setLoading(true);
-      let url = 'http://localhost:5000/api/appointments?';
+      let url = `${API_ENDPOINTS.APPOINTMENTS}?`;
       
       if (user.userType === 'patient') {
         url += `patientId=${user.id}`;
       } else if (user.userType === 'doctor') {
         // Get doctor ID from user ID using the dedicated endpoint
-        const doctorResponse = await fetch(`http://localhost:5000/api/doctors/user/${user.id}`);
+        const doctorResponse = await fetch(API_ENDPOINTS.DOCTOR_BY_USER(user.id));
         
         if (doctorResponse.ok) {
           const doctor = await doctorResponse.json();
@@ -97,7 +98,7 @@ const AppointmentManagement = () => {
 
   const handleCancelSubmit = async (cancellationReason) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/appointments/${selectedAppointment._id}/cancel`, {
+      const response = await fetch(API_ENDPOINTS.APPOINTMENT_CANCEL(selectedAppointment._id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -122,7 +123,7 @@ const AppointmentManagement = () => {
 
   const handleRescheduleSubmit = async (newDateTime, rescheduleReason) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/appointments/${selectedAppointment._id}/reschedule`, {
+      const response = await fetch(API_ENDPOINTS.APPOINTMENT_RESCHEDULE(selectedAppointment._id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -154,7 +155,7 @@ const AppointmentManagement = () => {
       // Reset the fetching flag to allow refetch after update
       isFetchingRef.current = false;
       
-      const response = await fetch(`http://localhost:5000/api/appointments/${appointmentId}/status`, {
+      const response = await fetch(API_ENDPOINTS.APPOINTMENT_STATUS(appointmentId), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })

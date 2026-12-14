@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { API_ENDPOINTS } from '../config/api';
 import AppointmentManagement from '../components/AppointmentManagement';
 import DocumentUpload from '../components/DocumentUpload';
 import MessagingPanel from '../components/MessagingPanel';
@@ -23,7 +24,7 @@ const PatientDashboard = () => {
     const loadData = async () => {
       try {
         // Load doctors from backend
-        const doctorsResponse = await fetch('http://localhost:5000/api/doctors');
+        const doctorsResponse = await fetch(API_ENDPOINTS.DOCTORS);
         if (doctorsResponse.ok) {
           const backendDoctors = await doctorsResponse.json();
           console.log('Backend doctors data:', backendDoctors); // Debug log
@@ -44,7 +45,7 @@ const PatientDashboard = () => {
         }
 
         // Load appointments from backend
-        const appointmentsResponse = await fetch('http://localhost:5000/api/appointments');
+        const appointmentsResponse = await fetch(API_ENDPOINTS.APPOINTMENTS);
         if (appointmentsResponse.ok) {
           const backendAppointments = await appointmentsResponse.json();
           // Transform backend data to frontend format
@@ -113,7 +114,7 @@ const PatientDashboard = () => {
       console.log('Sending appointment data:', appointmentData);
 
       // Make API call to backend
-      const response = await fetch('http://localhost:5000/api/appointments', {
+      const response = await fetch(API_ENDPOINTS.APPOINTMENTS, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
